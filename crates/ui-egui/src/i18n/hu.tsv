@@ -4108,3 +4108,14 @@ cameraRaw	Yellow	Sárga
 	There are too many sets: delete one first.	Túl sok készlet van: előbb töröljön egyet.
 	set name	készlet neve
 	{set} (modified)	{set} (módosítva)
+	Quick Compare	Gyors összehasonlítás
+	Split View	Osztott nézet
+	Single View	Egyképes nézet
+	Divider	Választóvonal
+	Original on left	Eredeti balra
+	Edited on right	Szerkesztett kép jobbra
+	Edited	Szerkesztett
+	Point text placeholder	Helyőrző pontszöveghez
+	Paragraph text placeholder	Helyőrző bekezdésszöveghez
+	No document is open	Nincs megnyitott dokumentum
+	Quick Compare…	Gyors összehasonlítás…

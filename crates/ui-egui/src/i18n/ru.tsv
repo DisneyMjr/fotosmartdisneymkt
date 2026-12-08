@@ -3159,3 +3159,14 @@ curves	Smooth	Сгладить
 	set name	имя набора
 	{set} (modified)	{set} (изменён)
 	Random	Случайно
+	Quick Compare	Быстрое сравнение
+	Split View	Раздельный вид
+	Single View	Одиночный вид
+	Divider	Разделитель
+	Original on left	Оригинал слева
+	Edited on right	Редакция справа
+	Edited	После правок
+	Point text placeholder	Заполнитель точечного текста
+	Paragraph text placeholder	Заполнитель текста в абзаце
+	No document is open	Нет открытого документа
+	Quick Compare…	Быстрое сравнение…

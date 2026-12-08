@@ -478,10 +478,12 @@ fn toggle_opentype(s: &mut Session, p: &Value, tag: &'static str) -> Result<Valu
 
 fn paste_lorem(s: &mut Session, p: &Value) -> Result<Value> {
     if has_text(s).is_ok() && p.get("new").and_then(Value::as_bool) != Some(true) {
+        let prefs = s.prefs().type_.clone();
         let caret = with_text(s, p, "Paste Lorem Ipsum", |t, _| {
             let at = p.get("at").and_then(Value::as_u64).map_or(t.text.len(), |c| byte_index(&t.text, c as usize));
-            replace_text(t, at, at, LOREM_IPSUM);
-            Ok(char_index(&t.text, at + LOREM_IPSUM.len()))
+            let placeholder = prefs.placeholder(matches!(t.shape, TextShape::Box { .. }), LOREM_IPSUM);
+            replace_text(t, at, at, placeholder);
+            Ok(char_index(&t.text, at + placeholder.len()))
         })?;
         return Ok(json!({"caret": caret}));
     }
@@ -489,7 +491,8 @@ fn paste_lorem(s: &mut Session, p: &Value) -> Result<Value> {
     let d = s.active().ok_or(EngineError::NoDocument)?;
     let (w, h) = (d.doc.size.width as f64, d.doc.size.height as f64);
     let size = p.get("size").and_then(Value::as_f64).unwrap_or((h / 20.0 * 72.0 / f64::from(d.doc.resolution_dpi)).clamp(6.0, 72.0));
-    let r = s.execute("type.create", json!({"box": [w * 0.1, h * 0.1, w * 0.8, h * 0.8], "text": LOREM_IPSUM, "size": size}))?;
+    let placeholder = s.prefs().type_.placeholder(true, LOREM_IPSUM);
+    let r = s.execute("type.create", json!({"box": [w * 0.1, h * 0.1, w * 0.8, h * 0.8], "text": placeholder, "size": size}))?;
     Ok(json!({"layer": r["layer"]}))
 }
 

@@ -186,6 +186,8 @@ pub(crate) fn active_layer_of(s: &Session) -> std::result::Result<&photocraft_do
 #[derive(Clone, Debug)]
 pub struct DocState {
     pub doc: Arc<Document>,
+    /// Opening state used for visual comparison throughout the document session.
+    pub original: Arc<Document>,
     pub history: History,
     /// The primary ("key") layer: what single-layer commands act on. Always a member of
     /// `selected_layers` when set.
@@ -235,17 +237,20 @@ pub struct DocState {
 }
 
 impl DocState {
-    /// Trim the history to its budget, counting the tiles only History panel snapshots hold
-    /// against it too (#4530). Returns how many states were dropped.
+    pub(crate) fn retained_history_documents(&self) -> Vec<&Document> {
+        self.snapshots.iter().map(|s| &*s.doc).chain(std::iter::once(self.original.as_ref())).collect()
+    }
+
+    /// Trim the history to its budget, counting the snapshots and original retained outside it.
+    /// Returns how many states were dropped.
     pub fn trim_history(&mut self) -> usize {
-        let snaps: Vec<&Document> = self.snapshots.iter().map(|s| &*s.doc).collect();
+        let snaps: Vec<&Document> = self.snapshots.iter().map(|s| &*s.doc).chain(std::iter::once(self.original.as_ref())).collect();
         self.history.trim_with(&self.doc, &snaps)
     }
 
-    /// Pixel bytes of the document, the tiles only its history holds and the tiles only its
-    /// History panel snapshots hold.
+    /// Pixel bytes of the document, its history and the document states retained outside history.
     pub fn memory_bytes(&self) -> usize {
-        let snaps: Vec<&Document> = self.snapshots.iter().map(|s| &*s.doc).collect();
+        let snaps = self.retained_history_documents();
         self.history.pixel_bytes(&self.doc).saturating_add(self.history.extra_bytes(&self.doc, &snaps))
     }
 
@@ -253,8 +258,10 @@ impl DocState {
         let active_layer = doc.top_layer();
         let mut history = History::default();
         history.set_current_layers(LayerTarget { active: active_layer, selected: active_layer.into_iter().collect() });
+        let doc = Arc::new(doc);
         Self {
-            doc: Arc::new(doc),
+            original: doc.clone(),
+            doc,
             history,
             active_layer,
             selected_layers: active_layer.into_iter().collect(),

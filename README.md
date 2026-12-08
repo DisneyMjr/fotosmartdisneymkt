@@ -15,6 +15,11 @@ O FotoSmart oferece edição raster, ferramentas de pintura, camadas, máscaras,
 - **Smart Batch (novo, versão inicial):** ferramenta auxiliar de linha de comando para processar pastas de fotos, redimensionar, recortar, converter JPG/PNG/WebP e aplicar logo ou texto como marca-d'água. Nesta versão **não está integrada ao menu do editor**.
 - **macOS (novo):** workflow para compilar DMG universal Intel/Apple Silicon, além dos workflows existentes Windows MSI e Linux.
 
+### Comparação e texto personalizável
+
+- **Comparação rápida** em **Exibir → Comparação rápida**. Arraste o divisor para comparar a imagem aberta originalmente com a edição atual ou alterne entre as duas em **Exibição única**. A comparação usa uma prévia e não cria etapas no Histórico.
+- **Texto de espaço reservado** em **Preferências → Tipo**. Ative o preenchimento de novas camadas de texto e defina frases iniciais separadas para texto de ponto e de parágrafo. Elas vêm selecionadas ao criar novas camadas.
+
 ### Smart Batch: exemplo
 
 Instale Python 3 e Pillow:

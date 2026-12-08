@@ -17,8 +17,6 @@ use crate::PhotocraftApp;
 use crate::canvas::ViewXform;
 use crate::state::TextEdit;
 
-pub const PLACEHOLDER: &str = "Lorem Ipsum";
-
 fn text_layer(doc: &Document, id: LayerId) -> Option<&TextLayer> {
     match &doc.layer(id)?.content {
         LayerContent::Text(t) => Some(t),
@@ -305,11 +303,14 @@ pub fn pointer_up(app: &mut PhotocraftApp, start: [f64; 2], end: [f64; 2]) {
     }
     let (w, h) = ((end[0] - start[0]).abs(), (end[1] - start[1]).abs());
     let min = 4.0 / app.point_zoom().max(0.01) as f64;
+    let paragraph = w >= min && h >= min;
     let o = app.ui.tool_options.clone();
     let mask = app.ui.tool.is_type_mask();
     // Preferences ▸ Type: "Fill new type layers with placeholder text" (on by default). The Type
     // Mask tools start empty, as Photoshop's do.
-    let text = if !mask && app.session.prefs().type_.fill_new_type_layers_with_placeholder { PLACEHOLDER } else { "" };
+    let prefs = &app.session.prefs().type_;
+    let text = if !mask && prefs.fill_new_type_layers_with_placeholder { prefs.placeholder(paragraph, "Lorem Ipsum") } else { "" };
+    let placeholder_len = text.chars().count();
     let mut p = json!({
         "text": text,
         "orientation": if app.ui.tool.is_vertical_type() { "vertical" } else { "horizontal" },
@@ -319,7 +320,7 @@ pub fn pointer_up(app: &mut PhotocraftApp, start: [f64; 2], end: [f64; 2]) {
         "align": o.type_align,
         "color": hex(app.session.tools.foreground),
     });
-    if w >= min && h >= min {
+    if paragraph {
         p["box"] = json!([start[0].min(end[0]).round(), start[1].min(end[1]).round(), w.round(), h.round()]);
     } else {
         p["x"] = json!(start[0].round());
@@ -339,8 +340,8 @@ pub fn pointer_up(app: &mut PhotocraftApp, start: [f64; 2], end: [f64; 2]) {
             let _ = app.run("layer.setProps", json!({"layer": id, "visible": false, "coalesce": key}));
         }
         // Like Photoshop: the placeholder is selected, so typing replaces it.
-        let n = text.chars().count();
-        app.ui.text_edit = Some(TextEdit { layer: id, caret: n, anchor: 0, session: key, created: true, mask, dragging: false, resize: None, preedit: None });
+        app.ui.text_edit =
+            Some(TextEdit { layer: id, caret: placeholder_len, anchor: 0, session: key, created: true, mask, dragging: false, resize: None, preedit: None });
         app.ui.text_edit_return_tool = None;
     }
 }
@@ -2548,7 +2549,7 @@ mod tests {
         assert!(!pointer_down(&mut app, 50.0, 100.0, egui::Modifiers::NONE));
         pointer_up(&mut app, [50.0, 100.0], [50.0, 100.0]);
         let ed = app.ui.text_edit.clone().unwrap();
-        assert_eq!((ed.anchor, ed.caret), (0, PLACEHOLDER.chars().count()));
+        assert_eq!((ed.anchor, ed.caret), (0, "Lorem Ipsum".chars().count()));
         insert(&mut app, "Héllo");
         insert(&mut app, " world");
         assert_eq!(layer_text(&app), "Héllo world");
@@ -2559,6 +2560,21 @@ mod tests {
         let doc = &app.session.active().unwrap().doc;
         assert_eq!(doc.layers.last().unwrap().name, "Héllo world");
         assert!(app.ui.text_edit.is_none());
+    }
+
+    #[test]
+    fn custom_placeholder_is_selected_in_point_and_paragraph_text() {
+        for (end, text) in [([50.0, 100.0], "Seu título aqui"), ([160.0, 150.0], "Seu parágrafo aqui")] {
+            let mut app = app();
+            app.run("prefs.set", json!({"values": {"type.pointTextPlaceholder": "Seu título aqui", "type.paragraphTextPlaceholder": "Seu parágrafo aqui"}}))
+                .unwrap();
+            pointer_up(&mut app, [50.0, 100.0], end);
+            let edit = app.ui.text_edit.as_ref().unwrap();
+            assert_eq!((edit.anchor, edit.caret), (0, text.chars().count()));
+            assert_eq!(layer_text(&app), text);
+            insert(&mut app, "Substituído");
+            assert_eq!(layer_text(&app), "Substituído");
+        }
     }
 
     /// Preferences ▸ Units & Rulers ▸ Type switches the display unit of type metrics: points by

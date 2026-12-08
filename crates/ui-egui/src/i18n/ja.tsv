@@ -3865,3 +3865,14 @@ curves	Smooth	スムーズ
 	There are too many sets: delete one first.	セットが多すぎます。先に 1 つ削除してください。
 	set name	セット名
 	{set} (modified)	{set}（変更あり）
+	Quick Compare	クイック比較
+	Split View	分割表示
+	Single View	単一表示
+	Divider	境界線
+	Original on left	左に元の画像
+	Edited on right	右に編集後の画像
+	Edited	編集後
+	Point text placeholder	ポイントテキストのプレースホルダー
+	Paragraph text placeholder	段落テキストのプレースホルダー
+	No document is open	ドキュメントが開かれていません
+	Quick Compare…	クイック比較…

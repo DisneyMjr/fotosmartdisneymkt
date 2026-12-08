@@ -3194,3 +3194,14 @@ curves	Smooth	Lisser
 	set name	nom du jeu
 	{set} (modified)	{set} (modifié)
 	Random	Aléatoire
+	Quick Compare	Comparaison rapide
+	Split View	Vue fractionnée
+	Single View	Vue unique
+	Divider	Séparateur
+	Original on left	Original à gauche
+	Edited on right	Image modifiée à droite
+	Edited	Image modifiée
+	Point text placeholder	Texte de substitution ponctuel
+	Paragraph text placeholder	Texte de substitution de paragraphe
+	No document is open	Aucun document ouvert
+	Quick Compare…	Comparaison rapide…

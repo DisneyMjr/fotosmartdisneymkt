@@ -169,6 +169,7 @@ mod pressure_curve_ui;
 pub mod props_layout;
 pub mod proxy;
 pub mod puppet_ui;
+mod quick_compare;
 pub mod quick_pick;
 pub mod rasterize_prompt;
 pub mod retouch_ui;
@@ -778,6 +779,7 @@ pub struct PhotocraftApp {
     pub stroke_trace: stroke_trace::StrokeTrace,
     /// Preferences, autosave and snapping runtime state (see `prefs_ui`, `snap_ui`).
     pub(crate) prefs_rt: prefs_ui::Runtime,
+    quick_compare: Option<quick_compare::Comparison>,
     /// Close, Revert or Exit parked behind the unsaved-changes prompt (see `discard_ui`).
     pub(crate) discard: Option<discard_ui::Prompt>,
     /// The Open or Save dialog in progress, and the action waiting on it (see `file_dialog`).
@@ -926,6 +928,7 @@ impl PhotocraftApp {
             perf: Default::default(),
             stroke_trace: stroke_trace::StrokeTrace::from_env(),
             prefs_rt: Default::default(),
+            quick_compare: None,
             discard: None,
             file_dialog: None,
             tiff_options: None,
@@ -1959,6 +1962,7 @@ impl eframe::App for PhotocraftApp {
         workspace_ui::windows(self, &ctx);
         palette::show(self, &ctx);
         dialogs::show(self, &ctx);
+        quick_compare::show(self, &ctx);
         rasterize_prompt::run_pending(self, &ctx);
         jobs_ui::dialog(self, &ctx);
         discard_ui::show(self, &ctx);
@@ -2047,7 +2051,7 @@ impl PhotocraftApp {
     /// only with the custom title bar: on macOS the strip under the traffic lights is the window's
     /// title bar too, and an open dialog (Embedded Profile Mismatch…) left it undraggable (#5826).
     pub(crate) fn titlebar_modal_drag(&self, chrome: bool) -> bool {
-        chrome && self.ui.panels.menu_bar && !self.ui.dialogs.is_empty()
+        chrome && self.ui.panels.menu_bar && (!self.ui.dialogs.is_empty() || self.quick_compare.is_some())
     }
 
     /// `params` aimed at the active layer's mask (`"target":"mask"`) when the Layers panel targets

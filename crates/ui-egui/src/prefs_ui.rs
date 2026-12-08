@@ -1604,7 +1604,12 @@ fn field_rows(ui: &mut egui::Ui, section: &str, obj: &mut Map<String, Value>, ke
             Value::String(s) => {
                 ui.label(RichText::new(tl!(&label)).color(t.text_dim));
                 let mut s = s.clone();
-                ui.add(egui::TextEdit::singleline(&mut s).desired_width(260.0));
+                let edit = if path == "type.paragraphTextPlaceholder" {
+                    egui::TextEdit::multiline(&mut s).desired_rows(2)
+                } else {
+                    egui::TextEdit::singleline(&mut s)
+                };
+                ui.add(edit.desired_width(260.0));
                 obj.insert(k, json!(s));
             }
             Value::Number(n) => {

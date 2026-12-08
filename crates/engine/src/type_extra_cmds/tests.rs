@@ -276,6 +276,20 @@ fn lorem_update_fonts_and_default_styles() {
 }
 
 #[test]
+fn paste_uses_the_placeholder_for_the_text_shape() {
+    let mut s = session(16);
+    s.execute("prefs.set", json!({"values": {"type.pointTextPlaceholder": "Título", "type.paragraphTextPlaceholder": "Descrição"}})).unwrap();
+    let point = text_layer(&mut s, "");
+    s.execute("type.pasteLoremIpsum", json!({})).unwrap();
+    assert_eq!(text(&s, point).text, "Título");
+    let r = s.execute("type.pasteLoremIpsum", json!({"new": true})).unwrap();
+    let paragraph = LayerId(r["layer"].as_u64().unwrap());
+    assert_eq!(text(&s, paragraph).text, "Descrição");
+    s.execute("type.pasteLoremIpsum", json!({"at": 0})).unwrap();
+    assert_eq!(text(&s, paragraph).text, "DescriçãoDescrição");
+}
+
+#[test]
 fn rasterize_type_layer() {
     let mut s = session(8);
     let id = text_layer(&mut s, "R");

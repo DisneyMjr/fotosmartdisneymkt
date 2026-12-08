@@ -2805,3 +2805,14 @@ curves	Smooth	平滑
 	set name	组名称
 	{set} (modified)	{set}（已修改）
 	Random	随机
+	Quick Compare	快速对比
+	Split View	分屏视图
+	Single View	单图视图
+	Divider	分隔线
+	Original on left	左侧为原图
+	Edited on right	右侧为编辑结果
+	Edited	编辑后
+	Point text placeholder	点文本占位符
+	Paragraph text placeholder	段落文本占位符
+	No document is open	没有打开的文档
+	Quick Compare…	快速对比…

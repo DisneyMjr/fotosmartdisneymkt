@@ -790,6 +790,8 @@ pub struct TypePrefs {
     pub text_engine: TextEngine,
     pub font_preview: FontPreview,
     pub fill_new_type_layers_with_placeholder: bool,
+    pub point_text_placeholder: String,
+    pub paragraph_text_placeholder: String,
     pub recent_fonts: u32,
 }
 
@@ -803,12 +805,20 @@ impl Default for TypePrefs {
             text_engine: TextEngine::WorldReady,
             font_preview: FontPreview::Medium,
             fill_new_type_layers_with_placeholder: true,
+            point_text_placeholder: String::new(),
+            paragraph_text_placeholder: String::new(),
             recent_fonts: 10,
         }
     }
 }
 
 impl TypePrefs {
+    /// The user's filler for this text shape, or the caller's default if the field was cleared.
+    pub fn placeholder<'a>(&'a self, paragraph: bool, default: &'a str) -> &'a str {
+        let text = if paragraph { &self.paragraph_text_placeholder } else { &self.point_text_placeholder };
+        if text.is_empty() { default } else { text }
+    }
+
     /// Preferences ▸ Type ▸ Missing Glyph Protection: with it on (the default, as in Photoshop),
     /// glyphs the chosen face lacks fall back through the coverage fonts (#1909). The text engine
     /// applies this in `Session::apply_prefs`.

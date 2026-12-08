@@ -146,7 +146,7 @@
 	Paste in Place	Colar no lugar
 	Paste Into	Colar dentro
 	Paste Outside	Colar fora
-	Paste Lorem Ipsum	Colar Lorem Ipsum
+	Paste Lorem Ipsum	Colar texto de espaço reservado
 	Clear	Limpar
 	Search…	Pesquisar…
 	Check Spelling…	Verificar ortografia…
@@ -3979,3 +3979,14 @@ layerLabel	No Color	Sem cor
 	There are too many sets: delete one first.	Há conjuntos demais: exclua um primeiro.
 	set name	nome do conjunto
 	{set} (modified)	{set} (modificado)
+	Quick Compare…	Comparação rápida…
+	Quick Compare	Comparação rápida
+	Split View	Tela dividida
+	Single View	Exibição única
+	Divider	Divisor
+	Original on left	Original à esquerda
+	Edited on right	Editada à direita
+	Edited	Editada
+	Point text placeholder	Espaço reservado para texto de ponto
+	Paragraph text placeholder	Espaço reservado para texto de parágrafo
+	No document is open	Nenhum documento aberto
