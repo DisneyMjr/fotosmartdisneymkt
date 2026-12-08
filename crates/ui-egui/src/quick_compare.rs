@@ -122,7 +122,8 @@ mod tests {
         let comparison = app.quick_compare.as_ref().unwrap();
         assert_ne!(comparison.original.id(), comparison.edited.id());
         assert!(!crate::menus::modal_allows(&app, "edit.undo"));
-        let drawn = ctx.run_ui(egui::RawInput::default(), |ui| show(&mut app, ui.ctx()));
+        let mut drawn = ctx.run_ui(egui::RawInput::default(), |ui| show(&mut app, ui.ctx()));
+        drawn.textures_delta.clear();
         assert!(!drawn.shapes.is_empty());
         let state = app.session.active().unwrap();
         assert!(Arc::ptr_eq(&original, &state.original));
